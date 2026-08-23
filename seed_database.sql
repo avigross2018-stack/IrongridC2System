@@ -31,10 +31,11 @@ CREATE TABLE IF NOT EXISTS Units (
 
 CREATE TABLE IF NOT EXISTS Assets (
     Id INT AUTO_INCREMENT PRIMARY KEY,
-    UnitId int,
-    FOREIGN KEY (UnitId) REFERENCES Units(Id),
+    UnitId int NOT NULL,
     AssetSerial varchar(255) NOT NULL,
-    AssetType varchar(255) DEFAULT "GenericAsset"
+    AssetType varchar(255) DEFAULT "GenericAsset",
+    CONSTRAINT FK_Units
+    FOREIGN KEY (UnitId) REFERENCES Units(Id)
 );
 
 -- ============================================================
@@ -45,7 +46,16 @@ CREATE TABLE IF NOT EXISTS Assets (
 -- Define all required columns, data types, constraints,
 -- and the primary key according to the project specification.
 
-
+CREATE TABLE IF NOT EXISTS AssetLiveStatus (
+    AssetId INT NOT NULL,
+    AssetType VARCHAR(255) NOT NULL,
+    RawValue VARCHAR(255),
+    ProcessedStatus VARCHAR(50),
+    IsVerified BOOLEAN NOT NULL,
+    LastUpdate DATE NOT NULL,
+    CONSTRAINT FK_Assets
+    FOREIGN KEY (AssetId) REFERENCES Assets(Id)
+);
 
 INSERT INTO Units (Id, UnitName, Sector) VALUES
 (1, 'Special Ops 214', 'Northern Sector'),
@@ -149,7 +159,7 @@ INSERT INTO Units (Id, UnitName, Sector) VALUES
 (99, 'Recon Unit 512', 'Southern Sector'),
 (100, 'Perimeter Guard 982', 'Northern Sector');
 
-INSERT INTO Assets (Id, UnitId, AssetSerial, Type) VALUES
+INSERT INTO Assets (Id, UnitId, AssetSerial, AssetType) VALUES
 (1, 1, 'SENSOR-NORTH-872', 'PerimeterSensor'),
 (2, 1, 'UAV-COAST-070', 'UAV'),
 (3, 2, 'SENSOR-EAST-414', 'PerimeterSensor'),

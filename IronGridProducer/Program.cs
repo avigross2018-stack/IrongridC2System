@@ -25,6 +25,8 @@ string BOOTSTRAP_SERVER = config["Kafka:BootstrapServer"] ?? "localhost:9092";
 string UAV_TOPIC = config["Kafka:Topics:UAV"] ?? "uav-topic";
 string PERIMETER_SENSOR_TOPIC = config["Kafka:Topics:PerimeterSensor"] ?? "perimeter-sensor-topic";
 
+
+System.Console.WriteLine("Loading data from Json file...");
 var dataHandler = new RawDataHandler();
 var loadAllData = dataHandler.LoadDataFromJson<AssetLive>(jsonFile);
 

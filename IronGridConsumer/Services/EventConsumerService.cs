@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using IronGridConsumer.Data;
 using IronGridConsumer.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace IronGridConsumer.Services
 {
@@ -61,8 +62,8 @@ namespace IronGridConsumer.Services
                     LastUpdate = DateTime.UtcNow
                 };
 
-                var existAssetId = _dbContext.AssetLiveStatus
-                        .FirstOrDefault(a => a.AssetId == uavObj.AssetId);
+                var existAssetId = await _dbContext.AssetLiveStatus
+                        .FirstOrDefaultAsync(a => a.AssetId == uavObj.AssetId);
                 if(existAssetId == null)
                 {
                     _dbContext.AssetLiveStatus.Add(finalObj);
@@ -76,11 +77,11 @@ namespace IronGridConsumer.Services
                         .Where(a => a.AssetId == existAssetId.AssetId)
                         .Select(a => new AssetLive
                         {
-                            AssetId = uavObj.AssetId,
-                            AssetType = uavObj.AssetType,
-                            RawValue = uavObj.RawValue,
-                            ProcessedStatus = status,
-                            IsVerified = verified,
+                            AssetId = finalObj.AssetId,
+                            AssetType = finalObj.AssetType,
+                            RawValue = finalObj.RawValue,
+                            ProcessedStatus = finalObj.ProcessedStatus,
+                            IsVerified = finalObj.IsVerified,
                             LastUpdate = DateTime.UtcNow
                         });
 
@@ -118,7 +119,7 @@ namespace IronGridConsumer.Services
                     rawValue = "Good";
                     status = "Stable";
                     verified = true;
-                }
+                }else 
                 if (validBad.Contains(sensorObj.RawValue))
                 {
                     rawValue = "Bad";
@@ -142,8 +143,8 @@ namespace IronGridConsumer.Services
                     LastUpdate = DateTime.UtcNow
                 };
 
-                var existAssetId = _dbContext.AssetLiveStatus
-                        .FirstOrDefault(a => a.AssetId == finalObj.AssetId);
+                var existAssetId = await _dbContext.AssetLiveStatus
+                        .FirstOrDefaultAsync(a => a.AssetId == finalObj.AssetId);
 
                 if(existAssetId == null)
                 {
@@ -158,11 +159,11 @@ namespace IronGridConsumer.Services
                         .Where(a => a.AssetId == existAssetId.AssetId)
                         .Select(a => new AssetLive
                         {
-                            AssetId = sensorObj.AssetId,
-                            AssetType = sensorObj.AssetType,
-                            RawValue = rawValue,
-                            ProcessedStatus = status,
-                            IsVerified = verified,
+                            AssetId = finalObj.AssetId,
+                            AssetType = finalObj.AssetType,
+                            RawValue = finalObj.RawValue,
+                            ProcessedStatus = finalObj.ProcessedStatus,
+                            IsVerified = finalObj.IsVerified,
                             LastUpdate = DateTime.UtcNow
                         });
 

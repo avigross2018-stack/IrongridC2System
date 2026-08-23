@@ -35,6 +35,11 @@ namespace IronGridConsumer.Data
                     .HasForeignKey(e => e.UnitId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
+
+            modelBuilder.Entity<AssetLive>(entity =>
+            {
+                entity.HasKey(e => e.AssetId);
+            });
         }
     }
 }
