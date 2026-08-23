@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS Units (
 CREATE TABLE IF NOT EXISTS Assets (
     Id INT AUTO_INCREMENT PRIMARY KEY,
     UnitId int,
-    FOREIGN KEY (UnitId) REFERENCE Units(Id),
+    FOREIGN KEY (UnitId) REFERENCES Units(Id),
     AssetSerial varchar(255) NOT NULL,
     AssetType varchar(255) DEFAULT "GenericAsset"
 );
