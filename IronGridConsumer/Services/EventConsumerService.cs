@@ -96,5 +96,87 @@ namespace IronGridConsumer.Services
                 return false;
             }
         }
+
+        public async Task<bool> ProcessSensorAsync(string sensorString)
+        {
+            try
+            {
+                var sensorObj = JsonSerializer.Deserialize<AssetLiveKafka>(sensorString);
+                if(sensorObj == null)
+                {
+                    System.Console.WriteLine("FAILED: When Serialized PerimeterSensor");
+                    return false;
+                }
+
+                var rawValue = "";
+                string status = "";
+                bool verified = true;
+                string[] validGood = ["Good", "GOOD", "good", "gud"];
+                string[] validBad = ["Bad", "BAD", "bad", "bed"];
+                if (validGood.Contains(sensorObj.RawValue))
+                {
+                    rawValue = "Good";
+                    status = "Stable";
+                    verified = true;
+                }
+                if (validBad.Contains(sensorObj.RawValue))
+                {
+                    rawValue = "Bad";
+                    status = "Warning";
+                    verified = true;
+                }
+                else
+                {
+                    rawValue = sensorObj.RawValue;
+                    status = "Warning";
+                    verified = false;
+                }
+
+                var finalObj = new AssetLive
+                {
+                    AssetId = sensorObj.AssetId,
+                    AssetType = sensorObj.AssetType,
+                    RawValue = rawValue,
+                    ProcessedStatus = status,
+                    IsVerified = verified,
+                    LastUpdate = DateTime.UtcNow
+                };
+
+                var existAssetId = _dbContext.AssetLiveStatus
+                        .FirstOrDefault(a => a.AssetId == finalObj.AssetId);
+
+                if(existAssetId == null)
+                {
+                    _dbContext.AssetLiveStatus.Add(finalObj);
+                    await _dbContext.SaveChangesAsync();
+                    System.Console.WriteLine($"ADDED: New Sensor Added, ID={finalObj.AssetId}");
+                    return true;
+                }
+                else
+                {
+                    _dbContext.AssetLiveStatus
+                        .Where(a => a.AssetId == existAssetId.AssetId)
+                        .Select(a => new AssetLive
+                        {
+                            AssetId = sensorObj.AssetId,
+                            AssetType = sensorObj.AssetType,
+                            RawValue = rawValue,
+                            ProcessedStatus = status,
+                            IsVerified = verified,
+                            LastUpdate = DateTime.UtcNow
+                        });
+
+                    
+                    await _dbContext.SaveChangesAsync();
+                    System.Console.WriteLine($"UPDATED: Update Sensor ID={finalObj.AssetId}");
+                    return true;
+                }
+            }
+            catch(Exception ex)
+            {
+                System.Console.WriteLine($"ERROR: Failed to Add/Update Sensor, {ex}");
+                return false;
+            }
+        }
     }
 }
