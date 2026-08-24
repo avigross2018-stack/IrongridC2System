@@ -26,3 +26,20 @@ services:
       MYSQL_DATABASE: ironGridDb
     ports:
       - "3377:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  redis:
+    image: redis:latest
+    container_name: redis
+    ports:
+      - "6379:6379"
+    environment:
+      REDIS_ARGS: --appendonly yes
+    volumes:
+      - redis-data:/data/lib/redis
+
+
+volumes:
+  mysql-data:
+  redis-data:
