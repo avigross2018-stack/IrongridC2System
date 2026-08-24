@@ -34,7 +34,7 @@ namespace AssetsApi.Data
                 entity.HasMany(e => e.Assets)
                     .WithOne(e => e.Unit)
                     .HasForeignKey(e => e.UnitId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<AssetLive>(entity =>

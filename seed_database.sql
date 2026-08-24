@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS Assets (
     AssetType varchar(255) DEFAULT "GenericAsset",
     CONSTRAINT FK_Units
     FOREIGN KEY (UnitId) REFERENCES Units(Id)
+    ON DELETE CASCADE
 );
 
 -- ============================================================
@@ -55,6 +56,7 @@ CREATE TABLE IF NOT EXISTS AssetLiveStatus (
     LastUpdate DATE NOT NULL,
     CONSTRAINT FK_Assets
     FOREIGN KEY (AssetId) REFERENCES Assets(Id)
+    ON DELETE CASCADE
 );
 
 INSERT INTO Units (Id, UnitName, Sector) VALUES
