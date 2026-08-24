@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using AssetsApi.DTOs;
 using AssetsApi.Repos;
 using Microsoft.AspNetCore.Mvc;
+using StackExchange.Redis;
 
 namespace AssetsApi.Controllers
 {
@@ -13,9 +16,11 @@ namespace AssetsApi.Controllers
     public class AssetsStatusController : ControllerBase
     {
         private readonly IAssetRepo _assetRepo;
-        public AssetsStatusController(IAssetRepo assetRepo)
+        private readonly IDatabase _redis;
+        public AssetsStatusController(IAssetRepo assetRepo, IConnectionMultiplexer muxer)
         {
             _assetRepo = assetRepo;
+            _redis = muxer.GetDatabase();
         }
 
         [HttpGet]
@@ -27,11 +32,28 @@ namespace AssetsApi.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<AllAssetsInfoDto>> GetAssetInfoById(int id)
         {
-            var exist = await _assetRepo.GetAllAssetInfoById(id);
-            if(exist == null)
-                return NotFound();
+            string json;
+            var watch = Stopwatch.StartNew();
+            var keyName = $"asset-status:{id}";
+            json = await _redis.StringGetAsync(keyName);
+            // System.Console.WriteLine($"FROM REDIS{json}");
 
-            return Ok(exist);
+            if (string.IsNullOrEmpty(json))
+            {
+                var exist = await _assetRepo.GetAllAssetInfoById(id);
+                json = JsonSerializer.Serialize(exist);
+                // System.Console.WriteLine($"FROM SQL{json}");
+                var setTask = _redis.StringSetAsync(keyName, json);
+                var expireTask = _redis.KeyExpireAsync(keyName, TimeSpan.FromMinutes(5));
+                await Task.WhenAll(setTask, expireTask);
+                
+            }
+            var result = JsonSerializer.Deserialize<AllAssetsInfoDto>(json);
+            watch.Stop();
+            if(result == null)
+                    return NotFound();
+
+            return Ok(result);
         }
 
         [HttpGet("status")]
