@@ -13,9 +13,14 @@ namespace AssetsApi.Controllers
     public class AssetsController : ControllerBase
     {
         private readonly IAssetRepo _assetRepo;
-        public AssetsController(IAssetRepo assetRepo)
+        private readonly IUnitRepo _unitRepo;
+        public AssetsController(
+            IAssetRepo assetRepo,
+            IUnitRepo  unitRepo    
+        )
         {
             _assetRepo = assetRepo;
+            _unitRepo = unitRepo;
         }
 
         [HttpGet("{id}")]
@@ -26,6 +31,33 @@ namespace AssetsApi.Controllers
                 return NotFound();
 
             return Ok(exist);
+        }
+
+        [HttpPost("units")]
+        public async Task<IActionResult> CreateNewUnit(CreateNewUnitDto newUnit)
+        {
+            await _unitRepo.CreateNewUnitAsync(newUnit);
+            return Created();
+        }
+
+        [HttpPut("{id}")]
+        public async Task<ActionResult<UpdateAssetDto>> UpdateAsset(UpdateAssetDto updateAsset, int id)
+        {
+            var success = await _assetRepo.UpdateAssetAsync(updateAsset, id);
+            if(success == null)
+                return NotFound();
+
+            return Ok(success);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteAsset(int id)
+        {
+            var success = await _assetRepo.DeleteAssetAsync(id);
+            if(!success)
+                return NotFound();
+
+            return NoContent();
         }
     }
 }

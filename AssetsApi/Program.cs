@@ -14,7 +14,7 @@ builder.Services.AddDbContext<AssetDbContext>(option =>
     option.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
 builder.Services.AddScoped<IAssetRepo, AssetRepo>();
-// builder.Services.AddScoped<IMemberRepo, MemberRepo>();
+builder.Services.AddScoped<IUnitRepo, UnitRepo>();
 
 var app = builder.Build();
 
