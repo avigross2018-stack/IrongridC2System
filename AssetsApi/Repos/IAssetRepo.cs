@@ -12,5 +12,10 @@ namespace AssetsApi.Repos
         Task<AssetByIdDto?> GetAssetByIdAsync(int id);
         Task<Asset?> UpdateAssetAsync(UpdateAssetDto updateAsset, int id);
         Task<bool> DeleteAssetAsync(int id);
+        Task<IEnumerable<AllAssetsInfoDto>> GetAllAssetsInfo();
+        Task<AllAssetsInfoDto?> GetAllAssetInfoById(int id);
+        Task<IEnumerable<AllAssetsInfoDto>> FilterAssetsByStatus(string? status);
+        Task<IEnumerable<CriticalAsstetsDto>> GetAllCriticalAssets();
+        Task<IEnumerable<GetUnitInfoByUnitId>?> GetUnitInfoByUd(int unitId);
     }
 }

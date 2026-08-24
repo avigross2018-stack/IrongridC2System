@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AssetsApi.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/assets")]
     public class AssetsController : ControllerBase
     {
         private readonly IAssetRepo _assetRepo;
@@ -37,7 +37,7 @@ namespace AssetsApi.Controllers
         public async Task<IActionResult> CreateNewUnit(CreateNewUnitDto newUnit)
         {
             await _unitRepo.CreateNewUnitAsync(newUnit);
-            return Created();
+            return StatusCode(201);
         }
 
         [HttpPut("{id}")]
@@ -59,5 +59,6 @@ namespace AssetsApi.Controllers
 
             return NoContent();
         }
+
     }
 }

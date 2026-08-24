@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using AssetsApi.Data;
 using AssetsApi.DTOs;
 using AssetsApi.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace AssetsApi.Repos
 {
@@ -29,6 +30,23 @@ namespace AssetsApi.Repos
 
             await _dbContext.SaveChangesAsync();
             return newUnit;
+        }
+
+        public async Task<IEnumerable<GetSummaryByUnit>> GetSummaryByUnitsAsync()
+        {
+            var query = await _dbContext.AssetLiveStatus
+                .Select(a => new GetSummaryByUnit
+                {
+                    UnitId = a.Asset.Unit.Id,
+                    UnitName = a.Asset.Unit.UnitName,
+                    Sector = a.Asset.Unit.Sector,
+                    TotalAssets = a.Asset.Unit.Assets.Count,
+                    StableAssets = a.Asset.Unit.Assets.Count(a => a.AssetLive.ProcessedStatus == "Stable"),
+                    WarningAssets = a.Asset.Unit.Assets.Count(a => a.AssetLive.ProcessedStatus == "Warning"),
+                    UnverifiedAssets = a.Asset.Unit.Assets.Count(a => a.AssetLive.IsVerified == false)
+                }).ToListAsync();
+            
+            return query;
         }
     }
 }

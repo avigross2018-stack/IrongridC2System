@@ -10,5 +10,6 @@ namespace AssetsApi.Repos
     public interface IUnitRepo
     {
         Task<Unit> CreateNewUnitAsync(CreateNewUnitDto unit);
+        Task<IEnumerable<GetSummaryByUnit>> GetSummaryByUnitsAsync();
     }
 }

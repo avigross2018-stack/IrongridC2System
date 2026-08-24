@@ -16,6 +16,7 @@ builder.Services.AddDbContext<AssetDbContext>(option =>
 builder.Services.AddScoped<IAssetRepo, AssetRepo>();
 builder.Services.AddScoped<IUnitRepo, UnitRepo>();
 
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
