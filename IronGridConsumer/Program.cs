@@ -61,7 +61,7 @@ while (true)
     var result = consumer.Consume(TimeSpan.FromSeconds(1));
     if(result == null || result.Message?.Value == null)
     {
-        System.Console.WriteLine($"FAILED: Cannot consume");
+        // System.Console.WriteLine($"FAILED: Cannot consume");
         continue;
     }
 

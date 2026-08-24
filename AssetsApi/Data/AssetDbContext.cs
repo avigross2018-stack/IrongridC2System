@@ -25,6 +25,7 @@ namespace AssetsApi.Data
                 entity.HasOne(e => e.AssetLive)
                         .WithOne(e => e.Asset)
                         .HasForeignKey<AssetLive>(e => e.AssetId)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
             });
 
